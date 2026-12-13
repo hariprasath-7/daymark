@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  --radius: 0.625rem;
+
+  --background: oklch(0.995 0.001 250);
+  --foreground: oklch(0.22 0.02 258);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.02 258);
+  --muted: oklch(0.967 0.004 250);
+  --muted-foreground: oklch(0.53 0.015 258);
+  --border: oklch(0.922 0.005 255);
+  --input: oklch(0.922 0.005 255);
+  --primary: oklch(0.5 0.12 258);
+  --primary-foreground: oklch(0.99 0 0);
+  --destructive: oklch(0.577 0.2 27);
+  --destructive-foreground: oklch(0.99 0 0);
+  --ring: oklch(0.5 0.12 258);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: oklch(0.18 0.017 258);
+  --foreground: oklch(0.96 0.004 250);
+  --card: oklch(0.22 0.018 258);
+  --card-foreground: oklch(0.96 0.004 250);
+  --muted: oklch(0.26 0.018 258);
+  --muted-foreground: oklch(0.72 0.015 258);
+  --border: oklch(0.31 0.02 258);
+  --input: oklch(0.33 0.02 258);
+  --primary: oklch(0.72 0.11 258);
+  --primary-foreground: oklch(0.18 0.017 258);
+  --destructive: oklch(0.68 0.19 25);
+  --destructive-foreground: oklch(0.18 0.017 258);
+  --ring: oklch(0.72 0.11 258);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 0.25rem);
+  --radius-md: calc(var(--radius) - 0.125rem);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.25rem);
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    border-color: var(--border);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+}
