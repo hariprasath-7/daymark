@@ -1,18 +1,23 @@
 """FastAPI application entry point for DAYMARK.
 
-Kept intentionally minimal: routers, middleware, and database wiring are added in
-later tasks. Importing this module must not require a live PostgreSQL connection.
+Importing this module must not require a live PostgreSQL connection.
 """
 
 from fastapi import FastAPI
 
+from app.api.routers import tasks as tasks_router
 from app.core.config import settings
+from app.core.errors import install_error_handlers
 
 app = FastAPI(
     title=settings.app_name,
     description="Personal productivity and learning tracker API.",
     version="0.1.0",
 )
+
+install_error_handlers(app)
+
+app.include_router(tasks_router.router, prefix=settings.api_v1_prefix)
 
 
 @app.get("/", tags=["meta"])

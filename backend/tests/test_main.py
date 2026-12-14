@@ -46,4 +46,10 @@ def test_unknown_route_returns_404() -> None:
     response = _get("/does-not-exist")
 
     assert response.status_code == 404
-    assert response.json() == {"detail": "Not Found"}
+    assert response.json() == {
+        "error": {
+            "code": "not_found",
+            "message": "Not Found",
+            "details": {},
+        }
+    }

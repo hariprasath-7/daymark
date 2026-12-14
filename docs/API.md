@@ -57,9 +57,10 @@ All timestamps are ISO 8601 UTC (`2026-12-12T06:30:00Z`). Date-only fields use
 
 | Phase | Resource | Status |
 | --- | --- | --- |
-| 0.2 | `GET /health` | planned |
-| 1 | `/tasks`, `/tasks/{id}`, nested checklist items | pending |
-| 1 | `/tags` | pending |
+| 0.2 | `GET /health`, `GET /` | done |
+| 1 | `POST/GET /api/v1/tasks`, `GET/PATCH/DELETE /api/v1/tasks/{task_id}` | done |
+| 1 | `PATCH` validation, pagination (`page`, `page_size`) | done |
+| 1 | `/tags`, subtasks, checklists, recurrence | pending |
 | 2 | `/projects`, `/projects/{id}/milestones` | pending |
 | 3 | `/schedule-blocks` | pending |
 | 4 | `/learning-paths`, `/modules`, `/topics`, `/subtopics`, `/activities` | pending |
@@ -68,3 +69,21 @@ All timestamps are ISO 8601 UTC (`2026-12-12T06:30:00Z`). Date-only fields use
 | 7 | `/notes`, `/entity-links` | pending |
 | 8 | `/analytics/*` | pending |
 | 9 | `/settings`, `/export`, `/import` | pending |
+
+## Tasks
+
+Implemented in Phase 1. Fields: `id` (uuid), `title`, `description`, `status`
+(`todo` \| `in_progress` \| `done`), `priority` (`low` \| `medium` \| `high`),
+`due_date`, `due_time`, `created_at`, `updated_at`.
+
+```
+POST   /api/v1/tasks            -> 201
+GET    /api/v1/tasks            -> 200 {items, total, page, page_size}
+GET    /api/v1/tasks/{id}       -> 200 | 404
+PATCH  /api/v1/tasks/{id}       -> 200 | 404   (omitted fields are unchanged)
+DELETE /api/v1/tasks/{id}       -> 204 | 404
+```
+
+`page` defaults to 1, `page_size` defaults to 25 and is capped at 100. A
+malformed UUID returns 422; a missing task returns 404, both in the standard
+error envelope.

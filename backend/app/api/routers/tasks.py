@@ -1,0 +1,46 @@
+"""HTTP routes for the Tasks domain. Validation and status codes only."""
+
+import uuid
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query, Response, status
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.schemas.task import TaskCreate, TaskList, TaskRead, TaskUpdate
+from app.services import tasks as task_service
+
+router = APIRouter(prefix="/tasks", tags=["tasks"])
+
+DbSession = Annotated[Session, Depends(get_db)]
+
+
+@router.post("", response_model=TaskRead, status_code=status.HTTP_201_CREATED)
+def create_task(payload: TaskCreate, db: DbSession) -> TaskRead:
+    return task_service.create_task(db, payload)
+
+
+@router.get("", response_model=TaskList)
+def list_tasks(
+    db: DbSession,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 25,
+) -> TaskList:
+    items, total = task_service.list_tasks(db, page=page, page_size=page_size)
+    return TaskList(items=items, total=total, page=page, page_size=page_size)
+
+
+@router.get("/{task_id}", response_model=TaskRead)
+def get_task(task_id: uuid.UUID, db: DbSession) -> TaskRead:
+    return task_service.get_task(db, task_id)
+
+
+@router.patch("/{task_id}", response_model=TaskRead)
+def update_task(task_id: uuid.UUID, payload: TaskUpdate, db: DbSession) -> TaskRead:
+    return task_service.update_task(db, task_id, payload)
+
+
+@router.delete("/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_task(task_id: uuid.UUID, db: DbSession) -> Response:
+    task_service.delete_task(db, task_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
