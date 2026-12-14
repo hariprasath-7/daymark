@@ -32,7 +32,7 @@ const destinations = [
   { label: "Projects", path: "/projects" },
   { label: "Timetable", path: "/timetable" },
   { label: "Learning", path: "/learning" },
-  { label: "DSA Tracker", path: "/dsa" },
+  { label: "DSA Practice", path: "/dsa" },
   { label: "Habits", path: "/habits" },
   { label: "Notes", path: "/notes" },
   { label: "Settings", path: "/settings" },
@@ -47,23 +47,53 @@ function openDrawer() {
 }
 
 describe("dashboard", () => {
-  it("renders the overview at /", () => {
+  it("renders the command-center overview", () => {
     renderAt("/");
 
-    expect(screen.getByRole("heading", { name: "Good evening!" })).toBeInTheDocument();
-    expect(screen.getByText("Here's what's happening with your day.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Today's priorities" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Today's schedule" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Learning progress" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Quick access" })).toBeInTheDocument();
+    expect(screen.getByText("Demo data")).toBeInTheDocument();
+    expect(screen.getByText("Python — async patterns")).toBeInTheDocument();
+    expect(screen.getByText("DSA — sliding window set")).toBeInTheDocument();
+  });
 
-    for (const label of [
-      "Tasks completed",
-      "Pending tasks",
-      "Focus time",
-      "Learning progress",
-    ]) {
-      expect(screen.getByText(label)).toBeInTheDocument();
+  it("shows the daily progress metrics", () => {
+    renderAt("/");
+
+    const progress = screen.getByRole("region", { name: "Daily progress" });
+    for (const label of ["Completed", "Remaining", "Focus time", "Learning"]) {
+      expect(within(progress).getByText(label)).toBeInTheDocument();
     }
+    expect(within(progress).getByText("2 / 5")).toBeInTheDocument();
+  });
 
-    expect(screen.getByRole("heading", { name: "Today's tasks" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Upcoming schedule" })).toBeInTheDocument();
+  it("updates progress when a priority is completed", async () => {
+    const user = userEvent.setup();
+    renderAt("/");
+
+    await user.click(
+      screen.getByRole("checkbox", {
+        name: "Mark Read SQL window functions chapter as complete",
+      }),
+    );
+
+    expect(screen.getByText("3 / 5")).toBeInTheDocument();
+    expect(screen.getByText("2 remaining")).toBeInTheDocument();
+  });
+
+  it("adds a task through the local demo form", async () => {
+    const user = userEvent.setup();
+    renderAt("/");
+
+    await user.click(screen.getByRole("button", { name: "Add task" }));
+    await user.type(screen.getByLabelText("Task title"), "Write release notes");
+    await user.click(screen.getByRole("button", { name: "Add" }));
+
+    expect(screen.getByText("Write release notes")).toBeInTheDocument();
+    expect(screen.getByText("2 / 6")).toBeInTheDocument();
+    expect(screen.getByText("4 remaining")).toBeInTheDocument();
   });
 });
 
