@@ -59,6 +59,14 @@ class NotFoundError(ApiError):
     message = "Resource not found."
 
 
+class ConflictError(ApiError):
+    """Request conflicts with existing data."""
+
+    status_code = HTTPStatus.CONFLICT
+    code = "conflict"
+    message = "Resource conflict."
+
+
 def _code_for_status(status_code: int) -> str:
     try:
         return HTTPStatus(status_code).name.lower()

@@ -70,6 +70,9 @@ const pageTitles: Record<string, string> = {
 export function getPageTitle(pathname: string): { title: string; known: boolean } {
   const normalized =
     pathname !== "/" && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+  if (normalized === "/projects" || normalized.startsWith("/projects/")) {
+    return { title: "Projects", known: true };
+  }
   const title = pageTitles[normalized];
   return title ? { title, known: true } : { title: "Not found", known: false };
 }

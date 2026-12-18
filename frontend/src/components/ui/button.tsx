@@ -14,34 +14,35 @@ import { cn } from "../../lib/utils";
 // eslint-disable-next-line react-refresh/only-export-components
 export const buttonVariants = cva(
   [
-    "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap",
-    "rounded-md border border-transparent text-sm font-medium",
-    "transition-colors",
-    "disabled:pointer-events-none disabled:opacity-50",
+    "inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap",
+    "rounded-md border text-sm font-medium",
+    "transition-[color,background-color,border-color,box-shadow,filter,transform] duration-200 ease-out",
+    "active:scale-[0.98]",
+    "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   ],
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-card hover:bg-primary/90",
-        secondary: "bg-surface text-foreground shadow-card hover:bg-hover",
-        outline: "border-border-strong bg-transparent text-foreground hover:bg-hover",
-        ghost: "text-muted-foreground hover:bg-hover hover:text-foreground",
+        default:
+          "border-primary bg-primary text-primary-foreground shadow-[0_0_20px_-8px_var(--primary),inset_0_1px_0_0_oklch(1_0_0/0.22)] hover:brightness-110",
+        secondary:
+          "border-foreground/10 border-t-foreground/20 bg-foreground/[0.04] text-foreground shadow-[inset_0_1px_0_0_oklch(1_0_0/0.05)] hover:bg-foreground/[0.07]",
+        outline:
+          "border-foreground/10 border-t-foreground/20 bg-foreground/[0.025] text-foreground hover:border-foreground/20 hover:bg-foreground/[0.07]",
+        ghost: "border-transparent text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-card hover:bg-destructive/90",
-        link: "text-primary underline-offset-4 hover:underline",
+          "border-destructive bg-destructive text-destructive-foreground shadow-[0_0_20px_-8px_var(--destructive),inset_0_1px_0_0_oklch(1_0_0/0.18)] hover:brightness-110",
+        link: "border-transparent text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-9 px-3",
-        sm: "h-8 px-2.5 text-xs",
+        default: "h-9 px-4",
+        sm: "h-8 px-3 text-xs",
         lg: "h-10 px-4 text-base",
         icon: "size-9 p-0",
       },
     },
-    compoundVariants: [
-      // A link has no chrome: drop the size-driven height and padding.
-      { variant: "link", class: "h-auto px-0 py-0" },
-    ],
+    compoundVariants: [{ variant: "link", class: "h-auto px-0 py-0" }],
     defaultVariants: {
       variant: "default",
       size: "default",

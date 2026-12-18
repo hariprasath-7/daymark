@@ -1,10 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import {
-  CalendarDays,
   Code2,
-  FolderKanban,
   GraduationCap,
-  ListTodo,
   type LucideIcon,
   Repeat,
   Search,
@@ -17,6 +14,10 @@ import { MobileNav } from "./components/layout/mobile-nav";
 import { Sidebar } from "./components/layout/sidebar";
 import { Topbar } from "./components/layout/topbar";
 import { DashboardPage } from "./features/dashboard/dashboard-page";
+import { ProjectDetailPage } from "./features/projects/project-detail-page";
+import { ProjectsPage } from "./features/projects/projects-page";
+import { TasksPage } from "./features/tasks/tasks-page";
+import { TimetablePage } from "./features/timetable/timetable-page";
 import { cn } from "./lib/utils";
 
 function ModulePage({
@@ -32,16 +33,16 @@ function ModulePage({
     <>
       <div>
         <h2 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+        <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
       </div>
 
       <div className="mt-6">
-        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border px-6 py-16 text-center">
-          <span className="flex size-11 items-center justify-center rounded-full bg-muted">
+        <div className="surface flex flex-col items-center justify-center px-6 py-16 text-center">
+          <span className="flex size-10 items-center justify-center rounded-lg border border-foreground/10 bg-muted/50">
             <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
           </span>
           <p className="mt-4 text-sm font-medium text-foreground">Not available yet</p>
-          <p className="mt-1 max-w-sm text-[13px] leading-relaxed text-muted-foreground">
+          <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
             This module is planned but not built. It will appear here once its phase is complete.
           </p>
         </div>
@@ -55,20 +56,20 @@ function NotFoundPage() {
     <>
       <div>
         <h2 className="text-2xl font-semibold tracking-tight text-foreground">Page not found</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-0.5 text-sm text-muted-foreground">
           The page you are looking for doesn&apos;t exist.
         </p>
       </div>
 
       <div className="mt-6">
-        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border px-6 py-16 text-center">
-          <span className="flex size-11 items-center justify-center rounded-full bg-muted">
+        <div className="surface flex flex-col items-center justify-center px-6 py-16 text-center">
+          <span className="flex size-10 items-center justify-center rounded-lg border border-foreground/10 bg-muted/50">
             <Search className="size-5 text-muted-foreground" aria-hidden="true" />
           </span>
           <p className="mt-4 text-sm font-medium text-foreground">Unknown route</p>
           <Link
             to="/"
-            className="mt-3 text-[13px] font-medium text-primary underline-offset-4 hover:underline"
+            className="mt-3 text-xs font-medium text-primary underline-offset-4 hover:underline"
           >
             Back to Overview
           </Link>
@@ -112,41 +113,15 @@ export default function App() {
 
         <main
           id="main"
-          className={cn("flex-1", navOpen ? "overflow-hidden" : "overflow-y-auto")}
+          className={cn("min-w-0 flex-1", navOpen ? "overflow-hidden" : "overflow-y-auto")}
         >
-          <div className="mx-auto w-full max-w-[75rem] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+          <div className="mx-auto w-full max-w-[1400px] px-4 pb-12 pt-6 md:px-8 md:pb-10">
             <Routes>
               <Route path="/" element={<DashboardPage />} />
-              <Route
-                path="/tasks"
-                element={
-                  <ModulePage
-                    title="Tasks"
-                    description="Create, schedule, and track everything you need to do."
-                    icon={ListTodo}
-                  />
-                }
-              />
-              <Route
-                path="/projects"
-                element={
-                  <ModulePage
-                    title="Projects"
-                    description="Manage personal projects, milestones, and deadlines."
-                    icon={FolderKanban}
-                  />
-                }
-              />
-              <Route
-                path="/timetable"
-                element={
-                  <ModulePage
-                    title="Timetable"
-                    description="Plan your week with custom schedules and time blocks."
-                    icon={CalendarDays}
-                  />
-                }
-              />
+              <Route path="/tasks" element={<TasksPage />} />
+              <Route path="/projects" element={<ProjectsPage />} />
+              <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
+              <Route path="/timetable" element={<TimetablePage />} />
               <Route
                 path="/learning"
                 element={

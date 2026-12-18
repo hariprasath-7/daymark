@@ -9,7 +9,52 @@ Read-only: these tests execute no DDL and change no data.
 import pytest
 from sqlalchemy import text
 
-from app.core.database import engine
+from app.core import database
+from app.core.database import engine, get_db
+
+
+class _FakeSession:
+    """Minimal stand-in for the session factory used by ``get_db``."""
+
+    def __init__(self) -> None:
+        self.rolled_back = False
+        self.closed = False
+
+    def rollback(self) -> None:
+        self.rolled_back = True
+
+    def close(self) -> None:
+        self.closed = True
+
+
+def test_get_db_rolls_back_and_closes_on_exception(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake = _FakeSession()
+    monkeypatch.setattr(database, "SessionLocal", lambda: fake)
+    dependency = get_db()
+
+    assert next(dependency) is fake
+    with pytest.raises(RuntimeError, match="boom"):
+        dependency.throw(RuntimeError("boom"))
+
+    assert fake.rolled_back is True
+    assert fake.closed is True
+
+
+def test_get_db_closes_without_rollback_on_success(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake = _FakeSession()
+    monkeypatch.setattr(database, "SessionLocal", lambda: fake)
+    dependency = get_db()
+
+    assert next(dependency) is fake
+    with pytest.raises(StopIteration):
+        next(dependency)
+
+    assert fake.rolled_back is False
+    assert fake.closed is True
 
 
 @pytest.mark.integration

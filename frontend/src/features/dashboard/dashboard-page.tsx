@@ -1,11 +1,14 @@
 import { type FormEvent, type ReactNode, useState } from "react";
 import {
-  ArrowUpRight,
+  ArrowRight,
+  CalendarDays,
+  Check,
   CheckCircle2,
   Clock,
   Code2,
+  Flag,
+  GraduationCap,
   ListTodo,
-  type LucideIcon,
   Plus,
   RotateCcw,
   Timer,
@@ -14,6 +17,8 @@ import {
 import { Link } from "react-router";
 
 import { Button } from "../../components/ui/button";
+import { fieldInputClass, fieldSelectClass } from "../../components/ui/form-styles";
+import { Panel } from "../../components/ui/panel";
 import { cn } from "../../lib/utils";
 import {
   dailyFocusSummary,
@@ -28,6 +33,13 @@ import {
   type DemoTask,
   type TaskPriority,
 } from "./data";
+import {
+  AreaProgress,
+  DifficultyBar,
+  FocusVisual,
+  GlowRing,
+  Sparkline,
+} from "./widgets";
 
 function greetingForHour(hour: number): string {
   if (hour < 12) return "Good morning";
@@ -37,86 +49,61 @@ function greetingForHour(hour: number): string {
 
 function DemoBadge() {
   return (
-    <span className="inline-flex select-none items-center gap-1.5 rounded-full border border-border bg-muted px-2 py-0.5 font-mono text-2xs uppercase tracking-[0.08em] text-muted-foreground">
+    <span className="inline-flex select-none items-center gap-1.5 rounded-full border border-warning/30 bg-warning/10 px-2 py-[3px] font-mono text-[11px] font-medium leading-none text-warning">
       <span className="size-1.5 rounded-full bg-warning" aria-hidden="true" />
       Demo data
     </span>
   );
 }
 
-function Panel({
-  title,
-  meta,
-  action,
-  children,
-  footer,
-}: {
-  title: string;
-  meta?: string;
-  action?: ReactNode;
-  children: ReactNode;
-  footer?: ReactNode;
-}) {
+function PriorityPill({ priority }: { priority: TaskPriority }) {
+  const styles: Record<TaskPriority, string> = {
+    high: "border-danger/30 bg-danger/10 text-danger",
+    medium: "border-warning/30 bg-warning/10 text-warning",
+    low: "border-info/30 bg-info/10 text-info",
+  };
+  const labels: Record<TaskPriority, string> = { high: "High", medium: "Medium", low: "Low" };
   return (
-    <section className="min-w-0 rounded-lg border border-border bg-card shadow-card">
-      <header className="flex min-h-11 items-center justify-between gap-3 border-b border-border px-4 py-2">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <h2 className="truncate text-sm font-semibold text-foreground">{title}</h2>
-          {meta ? (
-            <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">{meta}</span>
-          ) : null}
-        </div>
-        {action ? <div className="flex shrink-0 items-center gap-1">{action}</div> : null}
-      </header>
-      {children}
-      {footer ? <div className="border-t border-border px-4 py-2">{footer}</div> : null}
-    </section>
-  );
-}
-
-function Metric({
-  label,
-  value,
-  hint,
-  icon: Icon,
-  children,
-}: {
-  label: string;
-  value: string;
-  hint: string;
-  icon: LucideIcon;
-  children?: ReactNode;
-}) {
-  return (
-    <div className="min-w-0 bg-card px-4 py-3">
-      <div className="flex items-center justify-between gap-2">
-        <p className="truncate font-mono text-2xs uppercase tracking-[0.09em] text-subtle-foreground">
-          {label}
-        </p>
-        <Icon className="size-3.5 shrink-0 text-subtle-foreground" aria-hidden="true" />
-      </div>
-      <p className="mt-1.5 text-lg font-semibold leading-none tabular-nums text-foreground">
-        {value}
-      </p>
-      <p className="mt-1.5 truncate text-2xs text-muted-foreground">{hint}</p>
-      {children}
-    </div>
-  );
-}
-
-const priorityStyles: Record<TaskPriority, { dot: string; label: string }> = {
-  high: { dot: "bg-destructive", label: "High" },
-  medium: { dot: "bg-warning", label: "Medium" },
-  low: { dot: "bg-info", label: "Low" },
-};
-
-function PriorityTag({ priority }: { priority: TaskPriority }) {
-  const style = priorityStyles[priority];
-  return (
-    <span className="inline-flex shrink-0 items-center gap-1 text-2xs text-muted-foreground">
-      <span className={cn("size-1.5 rounded-full", style.dot)} aria-hidden="true" />
-      {style.label}
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-[3px] text-[11px] font-medium capitalize leading-none",
+        styles[priority],
+      )}
+    >
+      <Flag className="size-3" aria-hidden="true" />
+      {labels[priority]}
     </span>
+  );
+}
+
+function DemoCheckCircle({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: () => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={(event) => {
+        event.stopPropagation();
+        onChange();
+      }}
+      className={cn(
+        "mt-0.5 flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-[5px] border transition-all duration-200 ease-out focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring active:scale-90",
+        checked
+          ? "border-success bg-success text-background shadow-[0_0_10px_-2px_var(--success)]"
+          : "border-foreground/25 bg-foreground/[0.03] hover:border-primary hover:bg-primary/15",
+      )}
+    >
+      {checked ? <Check className="size-3 animate-check" strokeWidth={3.5} aria-hidden="true" /> : null}
+    </button>
   );
 }
 
@@ -142,7 +129,7 @@ function AddTaskForm({
   }
 
   return (
-    <form onSubmit={submit} className="border-b border-border bg-muted/40 px-4 py-3">
+    <form onSubmit={submit} className="border-b border-border bg-foreground/[0.02] px-5 py-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <input
           autoFocus
@@ -157,14 +144,14 @@ function AddTaskForm({
             if (event.key === "Escape") onCancel();
           }}
           placeholder="What needs doing?"
-          className="h-8 min-w-0 flex-1 rounded-md border border-input bg-surface px-2.5 text-[13px] text-foreground placeholder:text-subtle-foreground"
+          className={cn(fieldInputClass, "h-8 min-w-0 flex-1 px-2.5 text-[13px]")}
         />
         <div className="flex items-center gap-2">
           <select
             aria-label="Priority"
             value={priority}
             onChange={(event) => setPriority(event.target.value as TaskPriority)}
-            className="h-8 rounded-md border border-input bg-surface px-2 text-xs text-foreground"
+            className={cn(fieldSelectClass, "h-8 w-auto px-2 text-xs")}
           >
             <option value="high">High</option>
             <option value="medium">Medium</option>
@@ -179,7 +166,7 @@ function AddTaskForm({
         </div>
       </div>
       {error ? (
-        <p role="alert" className="mt-1.5 text-2xs text-destructive">
+        <p role="alert" className="mt-1.5 text-[11px] text-danger">
           {error}
         </p>
       ) : null}
@@ -209,21 +196,26 @@ function PrioritiesPanel({
   return (
     <Panel
       title="Today's priorities"
-      meta={`${remaining} remaining`}
+      icon={ListTodo}
+      className="lg:col-span-5"
+      bodyClassName="p-0 md:p-0"
       action={
         <>
-          <Button variant="ghost" size="sm" onClick={onStartAdd}>
+          <span className="mr-1 font-mono text-[11px] tabular-nums text-muted-foreground">
+            {remaining} remaining
+          </span>
+          <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={onStartAdd}>
             <Plus className="size-3.5" aria-hidden="true" />
             New
           </Button>
-          <Button variant="ghost" size="sm" onClick={onReset}>
+          <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={onReset}>
             <RotateCcw className="size-3.5" aria-hidden="true" />
             Reset
           </Button>
         </>
       }
       footer={
-        <p className="text-2xs text-subtle-foreground">
+        <p className="text-[11px] text-muted-foreground">
           Demo state · changes stay in this browser tab and reset on reload
         </p>
       }
@@ -239,8 +231,8 @@ function PrioritiesPanel({
       ) : null}
 
       {remaining === 0 ? (
-        <div className="px-4 py-12 text-center">
-          <span className="mx-auto grid size-10 place-items-center rounded-full bg-success-subtle">
+        <div className="px-6 py-12 text-center">
+          <span className="mx-auto flex size-10 items-center justify-center rounded-lg border border-success/30 bg-success/10">
             <CheckCircle2 className="size-5 text-success" aria-hidden="true" />
           </span>
           <p className="mt-3 text-sm font-medium text-foreground">All priorities cleared</p>
@@ -249,44 +241,41 @@ function PrioritiesPanel({
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-border">
+        <ul>
           {tasks.map((task) => (
-            <li
-              key={task.id}
-              className="flex items-start gap-3 px-4 py-2.5 transition-colors hover:bg-hover/60"
-            >
-              <input
-                type="checkbox"
-                checked={task.done}
-                onChange={() => onToggle(task.id)}
-                aria-label={`Mark ${task.title} as complete`}
-                className="mt-[3px] size-4 shrink-0 cursor-pointer accent-primary"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="flex min-w-0 items-center gap-2">
-                  <p
-                    className={cn(
-                      "truncate text-[13px]",
-                      task.done
-                        ? "text-subtle-foreground line-through"
-                        : "font-medium text-foreground",
-                    )}
-                  >
-                    {task.title}
+            <li key={task.id} className="border-b border-border last:border-b-0">
+              <div className="flex items-start gap-3 px-5 py-3 transition-colors duration-200 ease-out hover:bg-foreground/[0.04]">
+                <DemoCheckCircle
+                  checked={task.done}
+                  onChange={() => onToggle(task.id)}
+                  label={`Mark ${task.title} as complete`}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <p
+                      className={cn(
+                        "min-w-0 break-words text-sm",
+                        task.done
+                          ? "text-muted-foreground line-through decoration-muted-foreground/60"
+                          : "font-medium text-foreground",
+                      )}
+                    >
+                      {task.title}
+                    </p>
+                    <PriorityPill priority={task.priority} />
+                  </div>
+                  <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-muted-foreground">
+                    <span className="truncate">{task.project}</span>
+                    {task.due ? (
+                      <>
+                        <span aria-hidden="true" className="text-muted-foreground/50">
+                          ·
+                        </span>
+                        <span className="shrink-0 tabular-nums">Due {task.due}</span>
+                      </>
+                    ) : null}
                   </p>
-                  <PriorityTag priority={task.priority} />
                 </div>
-                <p className="mt-0.5 flex items-center gap-1.5 text-2xs text-muted-foreground">
-                  <span className="truncate">{task.project}</span>
-                  {task.due ? (
-                    <>
-                      <span aria-hidden="true" className="text-subtle-foreground">
-                        ·
-                      </span>
-                      <span className="shrink-0 tabular-nums">Due {task.due}</span>
-                    </>
-                  ) : null}
-                </p>
               </div>
             </li>
           ))}
@@ -296,21 +285,24 @@ function PrioritiesPanel({
   );
 }
 
-const statusStyles: Record<BlockStatus, { label: string; className: string; dot: string }> = {
+const scheduleStyles: Record<BlockStatus, { card: string; dot: string; status: string; label: string }> = {
   done: {
+    card: "border-foreground/10 bg-foreground/[0.025] text-muted-foreground opacity-60",
+    dot: "bg-muted-foreground/50",
+    status: "text-muted-foreground",
     label: "Done",
-    className: "bg-success-subtle text-success",
-    dot: "bg-success",
   },
   active: {
+    card: "border-primary/40 bg-primary/12 text-foreground shadow-[0_0_24px_-12px_var(--primary)]",
+    dot: "bg-primary shadow-[0_0_8px_0_var(--primary)]",
+    status: "text-accent-purple-text",
     label: "In progress",
-    className: "bg-info-subtle text-info",
-    dot: "bg-info",
   },
   upcoming: {
+    card: "border-foreground/10 border-t-foreground/[0.15] bg-foreground/[0.04] text-foreground/90",
+    dot: "bg-info shadow-[0_0_8px_0_var(--info)]",
+    status: "text-info",
     label: "Upcoming",
-    className: "bg-muted text-muted-foreground",
-    dot: "bg-border-strong",
   },
 };
 
@@ -318,45 +310,48 @@ function SchedulePanel() {
   return (
     <Panel
       title="Today's schedule"
-      meta={`${todaySchedule.length} blocks`}
+      icon={CalendarDays}
+      className="lg:col-span-4 lg:row-span-2"
+      bodyClassName="p-0 md:p-0"
       action={
         <Link
           to="/timetable"
-          className="inline-flex items-center gap-1 rounded px-1.5 py-1 text-2xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors duration-200 hover:text-foreground"
         >
           Open timetable
-          <ArrowUpRight className="size-3" aria-hidden="true" />
+          <ArrowRight className="size-3" aria-hidden="true" />
         </Link>
       }
     >
-      <ol className="px-4 py-2">
+      <ol className="space-y-3 px-5 py-5">
         {todaySchedule.map((block) => {
-          const status = statusStyles[block.status];
+          const status = scheduleStyles[block.status];
           return (
-            <li key={block.id} className="flex gap-3">
-              <span className="w-10 shrink-0 pt-3 text-right font-mono text-2xs tabular-nums text-muted-foreground">
+            <li key={block.id} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-2">
+              <span className="pt-2.5 text-right font-mono text-[11px] tabular-nums text-muted-foreground">
                 {block.time}
               </span>
-              <div className="min-w-0 flex-1 border-l border-border py-2.5 pl-4">
-                <div className="flex min-w-0 items-center justify-between gap-2">
-                  <p className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-foreground">
-                    <span
-                      className={cn("size-1.5 shrink-0 rounded-full", status.dot)}
-                      aria-hidden="true"
-                    />
+              <div
+                className={cn(
+                  "relative rounded-lg border px-3.5 py-2.5 transition-all duration-200 ease-out hover:brightness-110",
+                  status.card,
+                )}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="flex min-w-0 items-center gap-2 text-sm font-medium">
+                    <span className={cn("size-1.5 shrink-0 rounded-full", status.dot)} aria-hidden="true" />
                     <span className="truncate">{block.title}</span>
                   </p>
-                  <span
-                    className={cn(
-                      "shrink-0 rounded-full px-2 py-0.5 text-2xs font-medium",
-                      status.className,
-                    )}
-                  >
-                    {status.label}
+                  <span className={cn("shrink-0 font-mono text-[10px] font-medium", status.status)}>
+                    {block.status === "active" ? "NOW" : status.label}
                   </span>
                 </div>
-                <p className="mt-0.5 text-2xs text-muted-foreground">
-                  {block.kind} · {block.duration}
+                <p className="mt-1 flex items-center gap-1.5 truncate text-[11px] text-muted-foreground">
+                  <span>{block.kind}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono tabular-nums">{block.time}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono">{block.duration}</span>
                 </p>
               </div>
             </li>
@@ -367,106 +362,176 @@ function SchedulePanel() {
   );
 }
 
-function ProgressBar({ value, label }: { value: number; label: string }) {
+function formatMinutes(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return `${hours}h ${String(rest).padStart(2, "0")}m`;
+}
+
+const focusWeekTotal = weeklyFocus.reduce((sum, day) => sum + day.minutes, 0);
+const focusPercent = Math.min(
+  100,
+  Math.round((focusWeekTotal / Math.max(weeklyFocus.length * 60, 1)) * 100),
+);
+const maxFocusDay = Math.max(...weeklyFocus.map((day) => day.minutes), 1);
+
+function FocusPanel() {
   return (
-    <div
-      role="progressbar"
-      aria-label={label}
-      aria-valuenow={value}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+    <section
+      className="surface relative flex min-w-0 flex-col overflow-hidden lg:col-span-3"
+      aria-label="Focus timer"
     >
-      <div className="h-full rounded-full bg-primary" style={{ width: `${value}%` }} />
-    </div>
+      <div className="ambient absolute inset-x-0 top-0 h-56" aria-hidden="true" />
+      <header className="relative flex h-12 shrink-0 items-center gap-2 border-b border-border px-5">
+        <Timer className="size-4 text-muted-foreground" aria-hidden="true" />
+        <h2 className="text-sm font-medium tracking-tight text-foreground">Focus</h2>
+        <span className="ml-auto font-mono text-[11px] text-muted-foreground">3 sessions</span>
+      </header>
+      <div className="relative flex flex-1 flex-col items-center justify-center px-5 py-7">
+        <FocusVisual value={focusPercent}>
+          <span className="font-mono text-3xl font-semibold tracking-tight text-foreground">
+            {dailyFocusSummary}
+          </span>
+          <span className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
+            Focus today
+          </span>
+        </FocusVisual>
+      </div>
+      <div className="relative border-t border-border px-5 py-4">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-xs font-medium text-muted-foreground">This week</h3>
+          <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+            {formatMinutes(focusWeekTotal)}
+          </span>
+        </div>
+        <div className="mt-3 flex h-12 items-end gap-1.5" aria-hidden="true">
+          {weeklyFocus.map((day, index) => {
+            const height = Math.max(8, Math.round((day.minutes / maxFocusDay) * 100));
+            return (
+              <div key={index} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+                <div className="flex h-8 w-full items-end">
+                  <span
+                    className={cn(
+                      "w-full rounded-sm transition-[height] duration-500 ease-out",
+                      day.minutes === maxFocusDay ? "bg-primary shadow-[0_0_10px_-2px_var(--primary)]" : "bg-primary/25",
+                    )}
+                    style={{ height: `${height}%` }}
+                  />
+                </div>
+                <span className="font-mono text-[10px] text-muted-foreground">{day.day}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
   );
 }
 
-function LearningPanel() {
-  const maxMinutes = Math.max(...weeklyFocus.map((entry) => entry.minutes), 1);
+const pathTints = [
+  {
+    wash: "from-primary/20",
+    bar: "bg-primary text-primary",
+    icon: "bg-primary/15 text-accent-purple-text",
+  },
+  {
+    wash: "from-info/20",
+    bar: "bg-info text-info",
+    icon: "bg-info/15 text-info",
+  },
+  {
+    wash: "from-success/20",
+    bar: "bg-success text-success",
+    icon: "bg-success/15 text-success",
+  },
+];
 
+function LearningPanel() {
   return (
     <Panel
       title="Learning progress"
+      icon={GraduationCap}
+      className="lg:col-span-8"
       action={
         <Link
           to="/learning"
-          className="inline-flex items-center gap-1 rounded px-1.5 py-1 text-2xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors duration-200 hover:text-foreground"
         >
           View
-          <ArrowUpRight className="size-3" aria-hidden="true" />
+          <ArrowRight className="size-3" aria-hidden="true" />
         </Link>
       }
     >
-      <div className="flex flex-col gap-3 px-4 py-3">
-        {learningPaths.map((path) => (
-          <div key={path.id}>
-            <div className="flex items-baseline justify-between gap-2">
-              <p className="truncate text-[13px] font-medium text-foreground">{path.name}</p>
-              <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">
-                {path.percent}%
-              </span>
-            </div>
-            <div className="mt-1.5">
-              <ProgressBar value={path.percent} label={`${path.name} progress`} />
-            </div>
-            <p className="mt-1 text-2xs text-subtle-foreground">{path.detail}</p>
-          </div>
-        ))}
-
-        <div className="mt-1 border-t border-border pt-3">
-          <div className="flex items-baseline justify-between gap-2">
-            <p className="flex items-center gap-1.5 text-[13px] font-medium text-foreground">
-              <Code2 className="size-3.5 text-muted-foreground" aria-hidden="true" />
-              DSA practice
-            </p>
-            <span className="text-2xs tabular-nums text-muted-foreground">
-              {dsaProgress.solved} / {dsaProgress.total}
-            </span>
-          </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-2xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1">
-              <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
-              Easy <span className="tabular-nums text-foreground">{dsaProgress.easy}</span>
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="size-1.5 rounded-full bg-warning" aria-hidden="true" />
-              Medium <span className="tabular-nums text-foreground">{dsaProgress.medium}</span>
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="size-1.5 rounded-full bg-destructive" aria-hidden="true" />
-              Hard <span className="tabular-nums text-foreground">{dsaProgress.hard}</span>
-            </span>
-          </div>
-        </div>
-
-        <div className="mt-1 border-t border-border pt-3">
-          <div className="flex items-baseline justify-between gap-2">
-            <p className="flex items-center gap-1.5 text-[13px] font-medium text-foreground">
-              <Timer className="size-3.5 text-muted-foreground" aria-hidden="true" />
-              Focus this week
-            </p>
-            <span className="text-2xs tabular-nums text-muted-foreground">6h 20m</span>
-          </div>
-          <div className="mt-2 flex h-14 items-end gap-1.5" aria-hidden="true">
-            {weeklyFocus.map((day, index) => {
-              const height = Math.max(6, Math.round((day.minutes / maxMinutes) * 100));
-              return (
-                <div key={index} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-                  <div className="flex h-11 w-full items-end">
-                    <div
+      <div className="grid gap-4 md:grid-cols-3">
+        {learningPaths.map((path, index) => {
+          const tint = pathTints[index % pathTints.length] ?? pathTints[0]!;
+          return (
+            <article
+              key={path.id}
+              className="lift relative overflow-hidden rounded-lg border border-foreground/[0.07] border-t-foreground/[0.12] bg-foreground/[0.025] p-4"
+            >
+              <div
+                className={cn(
+                  "pointer-events-none absolute inset-x-0 top-0 h-20 bg-linear-to-b to-transparent",
+                  tint.wash,
+                )}
+                aria-hidden="true"
+              />
+              <div className="relative">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
                       className={cn(
-                        "w-full rounded-sm",
-                        day.minutes === maxMinutes ? "bg-primary" : "bg-primary/25",
+                        "flex size-8 shrink-0 items-center justify-center rounded-lg",
+                        tint.icon,
                       )}
-                      style={{ height: `${height}%` }}
-                    />
+                    >
+                      <GraduationCap className="size-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="truncate text-[13px] font-semibold tracking-tight text-foreground">
+                        {path.name}
+                      </h3>
+                      <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
+                        {path.detail}
+                      </p>
+                    </div>
                   </div>
-                  <span className="text-2xs text-subtle-foreground">{day.day}</span>
+                  <span className="shrink-0 font-mono text-lg font-semibold tabular-nums text-foreground">
+                    {path.percent}
+                    <span className="text-xs text-muted-foreground">%</span>
+                  </span>
                 </div>
-              );
-            })}
-          </div>
+                <div className="mt-4">
+                  <AreaProgress
+                    value={path.percent}
+                    label={`${path.name} progress`}
+                    tone={tint.bar}
+                    glow
+                  />
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div className="mt-5 border-t border-border pt-5">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="flex items-center gap-1.5 text-[13px] font-medium text-foreground">
+            <Code2 className="size-3.5 text-muted-foreground" aria-hidden="true" />
+            DSA practice
+          </p>
+          <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+            {dsaProgress.solved} / {dsaProgress.total}
+          </span>
+        </div>
+        <div className="mt-3 max-w-md">
+          <DifficultyBar
+            easy={dsaProgress.easy}
+            medium={dsaProgress.medium}
+            hard={dsaProgress.hard}
+          />
         </div>
       </div>
     </Panel>
@@ -475,18 +540,18 @@ function LearningPanel() {
 
 function QuickAccessPanel() {
   return (
-    <Panel title="Quick access">
-      <ul className="flex flex-col gap-0.5 p-2">
+    <Panel title="Quick access" icon={TrendingUp} className="lg:col-span-4" bodyClassName="p-2 md:p-2">
+      <ul className="flex flex-col gap-0.5">
         {quickLinks.map(({ label, to, icon: Icon }) => (
           <li key={to}>
             <Link
               to={to}
-              className="group flex h-8 items-center gap-2.5 rounded-md px-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
+              className="group flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium text-muted-foreground transition-colors duration-200 hover:bg-foreground/[0.06] hover:text-foreground"
             >
               <Icon className="size-4 shrink-0" aria-hidden="true" />
               <span className="truncate">{label}</span>
-              <ArrowUpRight
-                className="ml-auto size-3.5 shrink-0 text-subtle-foreground opacity-0 transition-opacity group-hover:opacity-100"
+              <ArrowRight
+                className="ml-auto size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100"
                 aria-hidden="true"
               />
             </Link>
@@ -494,6 +559,28 @@ function QuickAccessPanel() {
         ))}
       </ul>
     </Panel>
+  );
+}
+
+function KpiCard({
+  label,
+  icon: Icon,
+  tone,
+  children,
+}: {
+  label: string;
+  icon: typeof Clock;
+  tone: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="surface lift relative overflow-hidden p-5">
+      <div className="flex items-center justify-between gap-2">
+        <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
+        <Icon className={cn("size-4 shrink-0", tone)} aria-hidden="true" />
+      </div>
+      {children}
+    </div>
   );
 }
 
@@ -543,75 +630,122 @@ export function DashboardPage() {
       : `${remaining} priorities left · ${dailyFocusSummary} focused today · ${dailyLearningPercent}% through your active path`;
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div className="space-y-5">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <p className="font-mono text-2xs uppercase tracking-[0.1em] text-subtle-foreground">
-            {today}
-          </p>
-          <div className="mt-1 flex flex-wrap items-center gap-2">
-            <h2 className="text-xl font-semibold tracking-tight text-foreground">{greeting}</h2>
+          <p className="font-mono text-xs text-muted-foreground">{today}</p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            <h2 className="text-3xl font-semibold tracking-tight text-foreground">{greeting}</h2>
             <DemoBadge />
           </div>
-          <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{overview}</p>
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            {overview}
+          </p>
         </div>
-
-        <Button size="sm" onClick={() => setAddingTask(true)}>
-          <Plus className="size-3.5" aria-hidden="true" />
-          Add task
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/tasks"
+            className="inline-flex h-8 items-center gap-2 rounded-md border border-foreground/10 border-t-foreground/20 bg-foreground/[0.03] px-3 text-xs font-medium text-foreground transition-[background-color,border-color] duration-200 hover:border-foreground/20 hover:bg-foreground/[0.07]"
+          >
+            <ListTodo className="size-3.5" aria-hidden="true" />
+            Open tasks
+          </Link>
+          <Button size="sm" onClick={() => setAddingTask(true)}>
+            <Plus className="size-3.5" aria-hidden="true" />
+            Add task
+          </Button>
+        </div>
       </header>
 
-      <section
-        aria-label="Daily progress"
-        className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-4"
-      >
-        <Metric
-          label="Completed"
-          value={`${completed} / ${total}`}
-          hint={`${completedPercent}% of today`}
-          icon={CheckCircle2}
+      <div className="relative">
+        <div className="ambient absolute -inset-x-6 -top-10 h-48" aria-hidden="true" />
+        <section
+          aria-label="Daily progress"
+          role="region"
+          className="relative grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
         >
-          <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
-            <div
-              className="h-full rounded-full bg-primary transition-[width] duration-300"
-              style={{ width: `${completedPercent}%` }}
-            />
-          </div>
-        </Metric>
-        <Metric
-          label="Remaining"
-          value={`${remaining}`}
-          hint={remaining === 0 ? "All clear" : "priorities open"}
-          icon={ListTodo}
-        />
-        <Metric label="Focus time" value={dailyFocusSummary} hint="Across 3 sessions" icon={Clock} />
-        <Metric
-          label="Learning"
-          value={`${dailyLearningPercent}%`}
-          hint="Backend engineering"
-          icon={TrendingUp}
-        />
-      </section>
+          <KpiCard label="Completed" icon={CheckCircle2} tone="text-success">
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-mono text-3xl font-semibold tracking-tight tabular-nums text-foreground">
+                  {`${completed} / ${total}`}
+                </p>
+                <p className="mt-1.5 text-[11px] text-muted-foreground">
+                  {completedPercent}% of today
+                </p>
+              </div>
+              <GlowRing value={completedPercent} size={60} stroke={6} tone="success">
+                {completedPercent}%
+              </GlowRing>
+            </div>
+          </KpiCard>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="flex min-w-0 flex-col gap-4">
-          <PrioritiesPanel
-            tasks={tasks}
-            adding={addingTask}
-            onToggle={toggleTask}
-            onAdd={addTask}
-            onStartAdd={() => setAddingTask(true)}
-            onCancelAdd={() => setAddingTask(false)}
-            onReset={resetTasks}
-          />
-          <SchedulePanel />
-        </div>
+          <KpiCard label="Remaining" icon={ListTodo} tone="text-info">
+            <div className="mt-4">
+              <p className="font-mono text-3xl font-semibold tracking-tight tabular-nums text-foreground">
+                {remaining}
+              </p>
+              <p className="mt-1.5 text-[11px] text-muted-foreground">
+                {remaining === 0 ? "All clear" : "priorities open"}
+              </p>
+              <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-foreground/[0.07]" aria-hidden="true">
+                <div
+                  className="h-full rounded-full bg-info shadow-[0_0_10px_-1px_var(--info)] transition-[width] duration-500 ease-out"
+                  style={{ width: `${completedPercent}%` }}
+                />
+              </div>
+            </div>
+          </KpiCard>
 
-        <div className="grid min-w-0 content-start gap-4 sm:grid-cols-2 xl:grid-cols-1">
-          <LearningPanel />
-          <QuickAccessPanel />
-        </div>
+          <KpiCard label="Focus time" icon={Clock} tone="text-primary">
+            <div className="mt-4 flex items-end justify-between gap-3">
+              <div className="shrink-0">
+                <p className="font-mono text-3xl font-semibold tracking-tight tabular-nums text-foreground">
+                  {dailyFocusSummary}
+                </p>
+                <p className="mt-1.5 text-[11px] text-muted-foreground">Across 3 sessions</p>
+              </div>
+              <div className="min-w-0 flex-1 pb-1 pl-2">
+                <Sparkline values={weeklyFocus.map((day) => day.minutes)} />
+                <p className="mt-1 text-right font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                  This week
+                </p>
+              </div>
+            </div>
+          </KpiCard>
+
+          <KpiCard label="Learning" icon={TrendingUp} tone="text-info">
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-mono text-3xl font-semibold tracking-tight tabular-nums text-foreground">
+                  {`${dailyLearningPercent}%`}
+                </p>
+                <p className="mt-1.5 truncate text-[11px] text-muted-foreground">
+                  Backend engineering
+                </p>
+              </div>
+              <GlowRing value={dailyLearningPercent} size={60} stroke={6} tone="info">
+                {dailyLearningPercent}%
+              </GlowRing>
+            </div>
+          </KpiCard>
+        </section>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-12">
+        <SchedulePanel />
+        <PrioritiesPanel
+          tasks={tasks}
+          adding={addingTask}
+          onToggle={toggleTask}
+          onAdd={addTask}
+          onStartAdd={() => setAddingTask(true)}
+          onCancelAdd={() => setAddingTask(false)}
+          onReset={resetTasks}
+        />
+        <FocusPanel />
+        <LearningPanel />
+        <QuickAccessPanel />
       </div>
     </div>
   );

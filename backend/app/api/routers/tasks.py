@@ -7,7 +7,15 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.schemas.task import TaskCreate, TaskList, TaskRead, TaskUpdate
+from app.models.task import TaskPriority, TaskStatus
+from app.schemas.task import (
+    TaskCreate,
+    TaskList,
+    TaskRead,
+    TaskSortField,
+    TaskSortOrder,
+    TaskUpdate,
+)
 from app.services import tasks as task_service
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
@@ -25,8 +33,24 @@ def list_tasks(
     db: DbSession,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 25,
+    search: Annotated[str | None, Query()] = None,
+    status: Annotated[TaskStatus | None, Query()] = None,
+    priority: Annotated[TaskPriority | None, Query()] = None,
+    project_id: Annotated[uuid.UUID | None, Query()] = None,
+    sort_by: Annotated[TaskSortField, Query()] = TaskSortField.created_at,
+    sort_order: Annotated[TaskSortOrder, Query()] = TaskSortOrder.desc,
 ) -> TaskList:
-    items, total = task_service.list_tasks(db, page=page, page_size=page_size)
+    items, total = task_service.list_tasks(
+        db,
+        page=page,
+        page_size=page_size,
+        search=search,
+        status=status,
+        priority=priority,
+        project_id=project_id,
+        sort_by=sort_by,
+        sort_order=sort_order,
+    )
     return TaskList(items=items, total=total, page=page, page_size=page_size)
 
 

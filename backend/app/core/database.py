@@ -46,9 +46,12 @@ SessionLocal = sessionmaker(
 
 
 def get_db() -> Generator[Session, None, None]:
-    """Yield a session per request and always close it afterwards."""
+    """Yield a session per request, rolling back on errors and always closing."""
     db = SessionLocal()
     try:
         yield db
+    except Exception:
+        db.rollback()
+        raise
     finally:
         db.close()

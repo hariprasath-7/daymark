@@ -66,7 +66,11 @@ def db_session() -> Iterator[Session]:
 @pytest.fixture()
 def client(db_session: Session) -> Iterator[ApiClient]:
     def override_get_db() -> Iterator[Session]:
-        yield db_session
+        try:
+            yield db_session
+        except Exception:
+            db_session.rollback()
+            raise
 
     app.dependency_overrides[get_db] = override_get_db
     try:

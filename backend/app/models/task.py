@@ -3,11 +3,15 @@
 import enum
 import uuid
 from datetime import UTC, date, datetime, time
+from typing import TYPE_CHECKING
 
-from sqlalchemy import Date, DateTime, Enum, String, Text, Time, Uuid
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import Date, DateTime, Enum, ForeignKey, Index, String, Text, Time, Uuid
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
+
+if TYPE_CHECKING:
+    from app.models.tag import Tag
 
 
 class TaskStatus(enum.StrEnum):
@@ -28,6 +32,7 @@ def _utcnow() -> datetime:
 
 class Task(Base):
     __tablename__ = "tasks"
+    __table_args__ = (Index("ix_tasks_project_id", "project_id"),)
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     title: Mapped[str] = mapped_column(String(200), nullable=False)
@@ -58,11 +63,23 @@ class Task(Base):
     )
     due_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     due_time: Mapped[time | None] = mapped_column(Time, nullable=True)
+    project_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("projects.id", ondelete="SET NULL"),
+        nullable=True,
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utcnow
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow
+    )
+
+    tags: Mapped[list["Tag"]] = relationship(  # noqa: F821
+        secondary="task_tags",
+        back_populates="tasks",
+        passive_deletes=True,
+        order_by="Tag.normalized_name",
     )
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid

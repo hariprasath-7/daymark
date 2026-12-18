@@ -6,21 +6,16 @@ export function Brand({ onNavigate }: { onNavigate?: () => void }) {
     <Link
       to="/"
       onClick={onNavigate}
-      className="-mx-1.5 flex min-w-0 items-center gap-2.5 rounded-md px-1.5 py-1 transition-colors hover:bg-hover"
+      className="flex min-w-0 items-center gap-2 rounded-md"
     >
       <span
         aria-hidden="true"
-        className="grid size-7 shrink-0 place-items-center rounded-[7px] bg-primary text-[12px] font-semibold leading-none text-primary-foreground shadow-card"
+        className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-linear-to-b from-primary to-primary/70 font-mono text-sm font-bold text-primary-foreground shadow-[0_0_16px_-4px_var(--primary),inset_0_1px_0_0_oklch(1_0_0/0.3)]"
       >
         D
       </span>
-      <span className="flex min-w-0 flex-col">
-        <span className="text-[13px] font-semibold leading-none tracking-[0.12em] text-foreground">
-          DAYMARK
-        </span>
-        <span className="mt-1 truncate text-2xs leading-none text-subtle-foreground">
-          Personal workspace
-        </span>
+      <span className="font-mono text-sm font-semibold tracking-[0.18em] text-foreground">
+        DAYMARK
       </span>
     </Link>
   );

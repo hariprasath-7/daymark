@@ -4,7 +4,7 @@ import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef } from "rea
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Brand } from "./brand";
-import { SidebarFooter, SidebarNav } from "./sidebar";
+import { SidebarFooter, SidebarNav, SidebarQuickAction } from "./sidebar";
 
 export function MobileNav({ open, onClose }: { open: boolean; onClose: () => void }) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -69,7 +69,7 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
         onClick={onClose}
         aria-hidden="true"
         className={cn(
-          "absolute inset-0 bg-black/40 transition-opacity duration-200",
+          "absolute inset-0 bg-black/55 backdrop-blur-[3px] transition-opacity duration-200",
           open ? "opacity-100" : "opacity-0",
         )}
       />
@@ -82,7 +82,7 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
         aria-label="Navigation"
         onKeyDown={handleKeyDown}
         className={cn(
-          "absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto overflow-x-hidden border-r border-border bg-sidebar shadow-elevated transition-transform duration-200 ease-out",
+          "glass absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto overflow-x-hidden border-r border-border shadow-elevated transition-transform duration-200 ease-out",
           open ? "translate-x-0" : "-translate-x-full",
         )}
       >
@@ -92,6 +92,7 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
             ref={closeButtonRef}
             variant="ghost"
             size="icon"
+            className="size-8"
             aria-label="Close navigation"
             onClick={onClose}
           >
@@ -99,11 +100,15 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
           </Button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-2 py-3">
+        <div className="shrink-0 px-2 pt-3">
+          <SidebarQuickAction onNavigate={onClose} />
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-2 py-2">
           <SidebarNav onNavigate={onClose} />
         </div>
 
-        <div className="border-t border-border p-2">
+        <div className="border-t border-border p-3">
           <SidebarFooter onNavigate={onClose} />
         </div>
       </div>
