@@ -503,6 +503,9 @@ describe("CreateScheduleBlockDialog close behavior", () => {
     await waitFor(() =>
       expect(screen.queryByRole("dialog", { name: "Add schedule block" })).not.toBeInTheDocument(),
     );
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Open create block" })).toHaveFocus(),
+    );
     expect(postCalls()).toHaveLength(0);
 
     dialog = await openDialog(user);
@@ -512,6 +515,9 @@ describe("CreateScheduleBlockDialog close behavior", () => {
     await user.keyboard("{Escape}");
     await waitFor(() =>
       expect(screen.queryByRole("dialog", { name: "Add schedule block" })).not.toBeInTheDocument(),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Open create block" })).toHaveFocus(),
     );
     dialog = await openDialog(user);
     expect(within(dialog).getByLabelText(/^Title/)).toHaveValue("");

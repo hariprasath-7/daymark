@@ -9,7 +9,7 @@ Status legend: **done** | **partial** | **next** | pending
 | 0 | Foundation: scaffold, backend/DB/migrations, frontend shell, Docker, tooling | `docker compose up` serves the SPA proxying `/api/v1`; health reports DB ok; all gates green; tag `m0` | in progress |
 | 1 | Tasks: CRUD, status, priority, due dates, subtasks, checklists, tags, ordering, recurrence | Full task lifecycle from the UI with filters, search, sort, pagination | in progress — tasks CRUD, search/filter/sort/pagination UI, tags backend and tag UI done; subtasks, checklists, ordering, recurrence pending |
 | 2 | Projects and milestones, task-project linking, project detail view | Tasks grouped by project; milestone progress computed | done — Projects/milestones API and migrations, task-project linking/filtering, Projects UI with linked tasks, and Phase E integration QA complete |
-| 3 | Timetable and calendar: weekly grid, slots, recurring activities, drag-and-drop, backlog reschedule | Schedule persists; DnD moves blocks; unfinished tasks carry over | pending |
+| 3 | Timetable and calendar: weekly grid, slots, recurring activities, drag-and-drop, backlog reschedule | Schedule persists; DnD moves blocks; unfinished tasks carry over | partial — Schedule Blocks API, weekly timetable UI and create/edit/delete workflows done; drag-and-drop, backlog rescheduling, carry-over and recurrence configuration pending |
 | 4 | Learning tracker: paths, modules, topics, subtopics, activities, progress rollups | Arbitrary nested content managed in the UI; progress correct at every level | pending |
 | 5 | DSA tracker: problems, attempts, status, notes, links, revision dates | Filterable problem table plus revision queue | pending |
 | 6 | Habits and focus: habit logs, streaks, Pomodoro, focus sessions | Timer survives reload; sessions produce tracked hours | pending |
@@ -43,6 +43,18 @@ Task 0.4 requires Docker Desktop running. All other tasks run natively.
 | Tasks frontend: typed API client, list/create/edit/complete/delete UI, filters, search, sort, pagination | Full task lifecycle from the UI; all gates green | done — typed API client, list/create/edit/status/delete UI, search/filter/sort controls, pagination and empty states implemented |
 | Task extras: tags, subtasks, checklists, ordering, recurrence | Covered by tests; documented in `docs/API.md` | partial — tags backend foundation and frontend integration (Tasks 3.5.1–3.5.2) done; subtasks, checklists, ordering, recurrence pending |
 
+## Phase 3 — Timetable and Calendar
+
+| Slice | Verification | Status |
+| --- | --- | --- |
+| 3A Schedule Blocks backend foundation: model, migration, schemas, service, CRUD API, validation, filters/sorting/pagination, tests | `pytest` and `ruff` green; migration upgrade/downgrade tested on isolated SQLite; documented in `docs/API.md` | done |
+| 3B.1 Schedule Blocks frontend API and hooks: types, CRUD calls, query keys, all-pages loading, cache invalidation | Typecheck, lint, tests and build green | done |
+| 3B.2 Weekly timetable UI: Monday–Sunday grid, local time positioning, durations, overlap layout, range extension, mobile day view, loading/empty/error states | Full suite green; browser verified across desktop/tablet/mobile | done |
+| 3B.3 Schedule block creation: shared validation, task selector, pending/error handling, cache refresh | Creation tests and browser verification green | done |
+| 3B.4 Schedule block editing and deletion: prefilled edit dialog, minimal PATCH payloads, delete confirmation, retry and cache consistency | Edit/delete tests and browser verification green | done |
+| 3B.5 Final integration and quality audit: focus restoration and very-short-block action handling fixes, regression tests, docs reconciliation | All frontend/backend gates green; browser audit across five viewports; no live data writes | done |
+| Drag-and-drop rescheduling, unscheduled-task backlog, unfinished-task carry-over, recurrence configuration beyond weekly weekday blocks, date occurrences | Not implemented | pending |
+
 ## Progress log
 
 | Date | Task | Result |
@@ -65,3 +77,9 @@ Task 0.4 requires Docker Desktop running. All other tasks run natively.
 | 2026-12-18 | Phase 2 / UI refinement | Projects container-width responsive card grid plus Tasks/Projects layout, filter, empty-state and shared design consistency refinement; verified across desktop/tablet/mobile viewports. |
 | 2026-12-18 | Phase 2 / Phase D | Tasks ↔ Projects frontend integration: project selector in task create/edit dialogs, project task filter, task project badges/navigation, cross-module query invalidation, tests and browser verification. |
 | 2026-12-18 | Phase 2 / Phase E | Final Projects integration QA and documentation: end-to-end workflow, edge-case and responsive browser audit, malformed project-ID route handled as not found, API/README/roadmap docs reconciled. |
+| 2026-12-18 | Phase 3A | Schedule Blocks backend foundation: model, schemas, service, router, migration `e5a7c9d2f4b6`, validation/filter/sort/pagination tests and API docs. |
+| 2026-12-18 | Phase 3B.1 | Schedule Blocks frontend API integration: TypeScript types, CRUD client functions, query keys/hooks, all-pages pagination and create/update/delete/task-delete cache invalidation with tests. |
+| 2026-12-18 | Phase 3B.2 | Weekly timetable UI: seven-day grid, local time/duration positioning, overlap columns, extended day range, mobile day selector, totals, empty/loading/error states, tests and browser verification. |
+| 2026-12-18 | Phase 3B.3 | Schedule block creation: accessible dialog, shared validation, optional task selector, pending/error handling, all-pages cache refresh, tests and browser verification. |
+| 2026-12-18 | Phase 3B.4 | Schedule block edit/delete: keyed edit dialog with minimal PATCH payloads and explicit task clearing, delete confirmation with retry, mobile day handling, tests and browser verification. |
+| 2026-12-19 | Phase 3B.5 | Final timetable integration and quality audit: verified API/cache/UI/workflows across viewports, fixed dialog focus restoration and very-short-block action clipping with regression tests, reconciled README/API/roadmap; deferred DnD, backlog, carry-over and recurrence remain pending. |

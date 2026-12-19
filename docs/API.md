@@ -4,7 +4,8 @@ This document grows one phase at a time. It records conventions and the endpoint
 catalog as each phase lands. Currently implemented: the meta routes (`GET /`,
 `GET /health`), the Tasks CRUD API with search, filtering, sorting and
 pagination, the Tags CRUD and task-tag assignment API, the Projects and
-project-milestones API, and the schedule-blocks API backend foundation.
+project-milestones API, and the Schedule Blocks API with the weekly Timetable
+frontend integration.
 
 ## Base path
 
@@ -71,7 +72,7 @@ time stored as `HH:MM` with no timezone or UTC conversion.
 | 2 | Projects CRUD (`/api/v1/projects`) | done |
 | 2 | Project milestones (`/api/v1/projects/{project_id}/milestones`) | done |
 | 2 | Task-project linking (`project_id` on tasks) | done |
-| 3 | `/schedule-blocks` | backend foundation done; frontend pending |
+| 3 | `/schedule-blocks` | done — CRUD API and weekly timetable UI (create/edit/delete); drag-and-drop, unscheduled backlog, carry-over and recurrence configuration pending |
 | 4 | `/learning-paths`, `/modules`, `/topics`, `/subtopics`, `/activities` | pending |
 | 5 | `/dsa-problems`, `/dsa-problems/{id}/attempts` | pending |
 | 6 | `/habits`, `/habit-logs`, `/focus-sessions` | pending |
@@ -368,7 +369,7 @@ task counts are derived separately from the Tasks API.
 
 ## Schedule Blocks
 
-Backend foundation for the weekly Timetable. Schedule blocks are recurring
+Schedule blocks power the weekly Timetable (`/timetable`). Blocks are recurring
 weekly entries keyed by weekday and local wall-clock time; there are no date
 occurrences, timezone conversions, automatic carry-over or automatic
 rescheduling.
@@ -426,7 +427,7 @@ DELETE /api/v1/schedule-blocks/{block_id}      -> 204 | 404 | 422
 - A nonexistent `task_id` on create or update returns HTTP 404 with
   `details.task_id`. Multiple schedule blocks may reference the same task.
 - A schedule block may exist without a linked task. Project information is not
-  stored on schedule blocks; it is derived from the linked task later.
+  stored on schedule blocks; it is derived through the linked task.
 
 ### Listing query parameters
 
@@ -455,3 +456,24 @@ DELETE /api/v1/schedule-blocks/{block_id}      -> 204 | 404 | 422
 `ON DELETE SET NULL`. Deleting a task sets the linked blocks' `task_id` to
 `NULL` and preserves the schedule blocks. Deleting a schedule block does not
 delete or modify its associated task.
+
+### Timetable frontend integration
+
+The `/timetable` page loads every schedule-block page sorted by weekday and
+start time, then renders a Monday–Sunday weekly grid using browser-local wall
+clock times. Block height represents duration, overlapping blocks are placed
+side by side, and the visible time axis extends to include blocks outside the
+default 6 AM–11 PM range. A mobile day selector switches the visible weekday.
+
+The frontend provides create, edit and delete dialogs, shows loading, empty and
+error/retry states, displays block-type totals, and uses the existing Tasks
+query for the optional linked-task selector. Linked task titles navigate to
+`/tasks`; standalone blocks have no task link. Editing sends only changed
+fields, including explicit `task_id: null` when clearing an association, and
+create/update/delete refresh both normal and weekly `allPages` schedule-block
+caches. Deleting a task also invalidates schedule-block caches because linked
+blocks become standalone.
+
+Deferred features (not implemented): drag-and-drop rescheduling, an
+unscheduled-task backlog, unfinished-block/task carry-over, recurrence rules
+beyond the weekly weekday block, and calendar date occurrences.

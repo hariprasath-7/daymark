@@ -4,7 +4,7 @@ A personal productivity and learning tracker: tasks, projects, timetable, learni
 paths, DSA problem tracking, habits, focus sessions, notes, and analytics in one
 premium-quality web app.
 
-Status: **Phase 2 Projects complete (Phases A–E); Phase 1 Tasks and Tags implemented; remaining modules planned.** The repository contains a working FastAPI + PostgreSQL backend and a React application using the Midnight Pulse visual direction. Tasks, Tags and Projects are connected to real API data; the dashboard still uses demo data, and timetable, learning, DSA, habits, notes and analytics modules are not implemented yet.
+Status: **Phase 3 Schedule Blocks and Weekly Timetable implemented through Phase 3B.5; Phase 2 Projects complete (Phases A–E); Phase 1 Tasks and Tags implemented; remaining modules planned.** The repository contains a working FastAPI + PostgreSQL backend and a React application using the Midnight Pulse visual direction. Tasks, Tags, Projects and the weekly Timetable are connected to real API data; the dashboard still uses demo data, and learning, DSA, habits, notes and analytics modules are not implemented yet. Timetable drag-and-drop rescheduling, an unscheduled-task backlog, unfinished-task carry-over and recurrence beyond weekly weekday blocks are not implemented yet.
 
 ## Current implementation
 
@@ -20,9 +20,14 @@ Status: **Phase 2 Projects complete (Phases A–E); Phase 1 Tasks and Tags imple
 - **Projects API** — Projects and milestone CRUD at `/api/v1/projects` with
   search, status filter, allowlisted sorting, pagination, computed milestone
   progress, milestone ownership checks, and `ON DELETE SET NULL` task linking.
+- **Schedule Blocks API** — Weekly recurring timetable blocks at
+  `/api/v1/schedule-blocks` with strict weekday/time/duration validation,
+  midnight-crossing prevention, optional linked tasks, allowlisted sorting,
+  filters, search and pagination. Deleting a task clears linked block
+  `task_id` values while preserving the blocks.
 - **Database foundation** — PostgreSQL 16 via Docker Compose and Alembic
-  migrations for tasks, tags/task_tags, projects/project_milestones and
-  `tasks.project_id` (current head `d4e8b2f6a1c3`).
+  migrations for tasks, tags/task_tags, projects/project_milestones,
+  `tasks.project_id` and `schedule_blocks` (current head `e5a7c9d2f4b6`).
 - **Frontend foundation** — Vite + React + TypeScript, Tailwind CSS v4,
   Tailwind design tokens for Midnight Pulse, responsive app shell, routing,
   TanStack Query provider, typed API client, and a demo-data dashboard. The
@@ -34,9 +39,14 @@ Status: **Phase 2 Projects complete (Phases A–E); Phase 1 Tasks and Tags imple
   with search/status filters, sorting, pagination, create/edit/delete dialogs,
   technology chips, deadlines and milestone progress; `/projects/:projectId`
   shows project details, milestone management and linked tasks.
-- **Other modules** — Timetable, Learning, DSA, Habits, Notes and Settings
-  render placeholder routes. Analytics is planned but does not have its own
-  route yet.
+- **Timetable frontend** — `/timetable` renders a weekly Monday–Sunday grid
+  with local-time positioning, duration-based block heights, side-by-side
+  overlap layout, mobile day selector, block-type totals, and create/edit/delete
+  dialogs with optional linked tasks. Standalone blocks, server validation
+  errors and pending/retry states are supported; linked task titles navigate
+  to `/tasks`.
+- **Other modules** — Learning, DSA, Habits, Notes and Settings render
+  placeholder routes. Analytics is planned but does not have its own route yet.
 
 ## Stack
 

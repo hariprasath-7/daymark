@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { Button } from "../../components/ui/button";
 import { cn } from "../../lib/utils";
 import type { ScheduleBlock } from "./api";
+import { captureFocusBeforeDialog, restoreFocusAfterDialog } from "./dialog-focus";
 import { useDeleteScheduleBlock } from "./hooks";
 
 interface DeleteScheduleBlockDialogProps {
@@ -47,6 +48,7 @@ function DeleteScheduleBlockDialogContent({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const submittingRef = useRef(false);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
   const deleteScheduleBlock = useDeleteScheduleBlock();
 
   const isPending = deleteScheduleBlock.isPending;
@@ -99,7 +101,11 @@ function DeleteScheduleBlockDialogContent({
           aria-modal="true"
           onOpenAutoFocus={(event) => {
             event.preventDefault();
+            restoreFocusRef.current = captureFocusBeforeDialog();
             cancelButtonRef.current?.focus();
+          }}
+          onCloseAutoFocus={(event) => {
+            restoreFocusAfterDialog(event, restoreFocusRef.current);
           }}
           onEscapeKeyDown={(event) => {
             if (submittingRef.current || isPending) {

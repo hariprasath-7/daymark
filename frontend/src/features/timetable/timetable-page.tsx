@@ -263,6 +263,7 @@ function ScheduleBlockCard({
   const startMinute = parseStartMinutes(block.start_time);
   const timeRange = formatBlockTimeRange(startMinute, block.duration_minutes);
   const dense = height < 36;
+  const showActions = height >= 24;
   const singleLineTitle = height <= TIMETABLE_ROW_HEIGHT + 1;
 
   return (
@@ -281,13 +282,26 @@ function ScheduleBlockCard({
     >
       <article
         aria-label={`${meta.label}: ${block.title}, ${dayFullLabel}, ${timeRange}`}
+        tabIndex={showActions ? undefined : 0}
+        title={showActions ? undefined : "Press Enter to edit this block"}
         onClick={(event) => {
           const target = event.target as HTMLElement | null;
           if (target?.closest("a,button")) return;
           onEdit(block);
         }}
+        onKeyDown={
+          showActions
+            ? undefined
+            : (event) => {
+                if (event.target !== event.currentTarget) return;
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  onEdit(block);
+                }
+              }
+        }
         className={cn(
-          "@container flex h-full w-full min-w-0 cursor-pointer overflow-hidden rounded-md border border-l-[3px] text-left transition-[filter] duration-200 ease-out hover:brightness-110",
+          "@container flex h-full w-full min-w-0 cursor-pointer overflow-hidden rounded-md border border-l-[3px] text-left transition-[filter] duration-200 ease-out hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           meta.cardClass,
         )}
       >
@@ -301,7 +315,9 @@ function ScheduleBlockCard({
             <span className="hidden shrink-0 font-mono text-[9px] leading-none opacity-75 @min-[120px]:inline">
               {meta.label}
             </span>
-            <ScheduleBlockActions block={block} onEdit={onEdit} onDelete={onDelete} />
+            {showActions ? (
+              <ScheduleBlockActions block={block} onEdit={onEdit} onDelete={onDelete} />
+            ) : null}
           </div>
         ) : (
           <div className="flex h-full w-full min-w-0 flex-col justify-start gap-0.5 overflow-hidden px-2 py-1">
@@ -314,7 +330,9 @@ function ScheduleBlockCard({
                   singleLineTitle ? "truncate" : "line-clamp-2 break-words",
                 )}
               />
-              <ScheduleBlockActions block={block} onEdit={onEdit} onDelete={onDelete} />
+              {showActions ? (
+                <ScheduleBlockActions block={block} onEdit={onEdit} onDelete={onDelete} />
+              ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[10px] leading-none text-muted-foreground">
               <span className="inline-flex min-w-0 items-center gap-1">
@@ -648,7 +666,11 @@ export function TimetablePage() {
         </div>
         <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
           {data && sortedBlocks.length > 0 ? <BlockTypeTotals blocks={sortedBlocks} /> : null}
-          <Button className="w-full sm:w-auto" onClick={() => setCreateDialogOpen(true)}>
+          <Button
+            data-timetable-add-block=""
+            className="w-full sm:w-auto"
+            onClick={() => setCreateDialogOpen(true)}
+          >
             <Plus className="size-4" aria-hidden="true" />
             Add block
           </Button>

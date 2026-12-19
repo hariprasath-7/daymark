@@ -110,6 +110,9 @@ describe("DeleteScheduleBlockDialog confirmation", () => {
         screen.queryByRole("dialog", { name: "Delete schedule block" }),
       ).not.toBeInTheDocument(),
     );
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Open delete block" })).toHaveFocus(),
+    );
     expect(deleteCalls()).toHaveLength(0);
     expect(fetchMock).not.toHaveBeenCalled();
   });

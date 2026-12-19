@@ -5,6 +5,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { Button } from "../../components/ui/button";
 import { cn } from "../../lib/utils";
 import type { ScheduleBlock } from "./api";
+import { captureFocusBeforeDialog, restoreFocusAfterDialog } from "./dialog-focus";
 import { useUpdateScheduleBlock } from "./hooks";
 import { ScheduleBlockFormFields } from "./schedule-block-form-fields";
 import {
@@ -69,6 +70,7 @@ function EditScheduleBlockDialogContent({
   const [errors, setErrors] = useState<ScheduleBlockFormErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
   const submittingRef = useRef(false);
   const updateScheduleBlock = useUpdateScheduleBlock();
 
@@ -145,7 +147,11 @@ function EditScheduleBlockDialogContent({
           aria-modal="true"
           onOpenAutoFocus={(event) => {
             event.preventDefault();
+            restoreFocusRef.current = captureFocusBeforeDialog();
             titleInputRef.current?.focus();
+          }}
+          onCloseAutoFocus={(event) => {
+            restoreFocusAfterDialog(event, restoreFocusRef.current);
           }}
           onEscapeKeyDown={(event) => {
             if (submittingRef.current || isPending) {

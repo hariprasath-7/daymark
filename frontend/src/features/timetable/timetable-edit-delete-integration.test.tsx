@@ -382,6 +382,11 @@ describe("TimetablePage delete integration", () => {
       }),
     ).toHaveAttribute("aria-pressed", "true");
     expect(within(dayColumn("Monday")).queryByText("Monday focus")).not.toBeInTheDocument();
+    // The delete trigger disappeared with the removed block, so focus falls
+    // back to the persistent Add block action.
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Add block" })).toHaveFocus(),
+    );
   });
 });
 
@@ -451,6 +456,51 @@ describe("TimetablePage card interaction regression", () => {
     expect(
       screen.queryByRole("dialog", { name: "Edit schedule block" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("renders very short blocks without clipped controls and opens edit by keyboard", async () => {
+    const { requests } = setupStatefulApi(
+      [
+        blockFixture({
+          id: "tiny",
+          title: "Quick check-in",
+          block_type: "routine",
+          weekday: 0,
+          start_time: "10:00",
+          duration_minutes: 15,
+        }),
+      ],
+      { tasks: [taskFixture()] },
+    );
+    const user = userEvent.setup({ delay: null });
+    renderTimetable();
+
+    await waitFor(() => expect(screen.getByText("Quick check-in")).toBeInTheDocument());
+    const monday = dayColumn("Monday");
+    expect(within(monday).queryByRole("button", { name: "Edit Quick check-in" })).not.toBeInTheDocument();
+    expect(
+      within(monday).queryByRole("button", { name: "Delete Quick check-in" }),
+    ).not.toBeInTheDocument();
+
+    const article = within(monday).getByRole("article", {
+      name: /Routine: Quick check-in, Monday, 10 AM – 10:15 AM/,
+    });
+    expect(article).toHaveAttribute("tabindex", "0");
+    article.focus();
+    await user.keyboard("{Enter}");
+
+    const editDialog = await screen.findByRole("dialog", { name: "Edit schedule block" });
+    expect(within(editDialog).getByLabelText(/^Title/)).toHaveValue("Quick check-in");
+    await user.click(within(editDialog).getByRole("button", { name: "Delete block" }));
+    const deleteDialog = await screen.findByRole("dialog", { name: "Delete schedule block" });
+    expect(deleteDialog).toHaveTextContent("Permanently delete “Quick check-in”?");
+    await user.click(within(deleteDialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "Delete schedule block" }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(requests.filter((request) => request.method === "DELETE")).toHaveLength(0);
   });
 
   it("opens the delete confirmation from the edit dialog Delete block action", async () => {

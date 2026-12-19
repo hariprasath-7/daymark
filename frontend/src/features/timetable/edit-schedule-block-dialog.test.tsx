@@ -467,6 +467,9 @@ describe("EditScheduleBlockDialog state isolation", () => {
     await waitFor(() =>
       expect(screen.queryByRole("dialog", { name: "Edit schedule block" })).not.toBeInTheDocument(),
     );
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Open edit block" })).toHaveFocus(),
+    );
 
     dialog = await openEdit(user);
     expect(within(dialog).getByLabelText(/^Title/)).toHaveValue("Original title");
